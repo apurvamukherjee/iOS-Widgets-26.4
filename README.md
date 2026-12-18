@@ -126,6 +126,10 @@ Six of the designs rebuilt as widgets for the Claude app, each in a polished and
 
 **Requirements:** the Claude app on an iPhone or iPad running **iOS 26.4 or later**. They don't run on the Mac desktop; use Deskset there.
 
+<img src="docs/images/claude-widgets-renders.png" alt="Claude widgets rendered in the app: polished on the left, glass on the right" width="80%">
+
+<sub>Real renders from the Claude app. Polished on the left, glass on the right.</sub>
+
 | Widget | Data | Updates | Open in Claude |
 |---|---|---|---|
 | [Tick Clock](claude-widgets/tick-clock) | Device clock | Every minute | [Polished](https://claude.ai/artifact/D1oqKey6LxCqXTja9XPrBN) · [Glass](https://claude.ai/artifact/SHMWEzpUyjNgbJ7LAQtjBE) |

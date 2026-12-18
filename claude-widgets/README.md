@@ -4,6 +4,10 @@ Six Deskset designs rebuilt as Home Screen widgets for the Claude app, each in t
 
 **Requires:** the Claude app on iPhone or iPad, **iOS 26.4 or later**. Not available on the Mac desktop; use [Deskset](../Deskset) there.
 
+<img src="../docs/images/claude-widgets-renders.png" alt="Claude widgets rendered in the app: polished on the left, glass on the right" width="100%">
+
+<sub>Real renders from the Claude app. Polished on the left, glass on the right.</sub>
+
 | Polished | Glass | Widget | Data | Updates | Open in Claude |
 |---|---|---|---|---|---|
 | <img src="../docs/images/tick-clock-polished.png" width="160"> | <img src="../docs/images/tick-clock-glass.png" width="160"> | **Tick Clock**<br>[`tick-clock/`](tick-clock) | Device clock | Every minute | [Polished](https://claude.ai/artifact/D1oqKey6LxCqXTja9XPrBN) · [Glass](https://claude.ai/artifact/SHMWEzpUyjNgbJ7LAQtjBE) |
@@ -13,7 +17,7 @@ Six Deskset designs rebuilt as Home Screen widgets for the Claude app, each in t
 | <img src="../docs/images/agenda-polished.png" width="160"> | <img src="../docs/images/agenda-glass.png" width="160"> | **Agenda**<br>[`agenda/`](agenda) | Google Calendar connector | Every 30 min | [Polished](https://claude.ai/artifact/E4ZqWNJZQFE9iGpYBnWy9k) · [Glass](https://claude.ai/artifact/GKT1oXRUZjsWsABGxMuona) |
 | <img src="../docs/images/github-polished.png" width="160"> | <img src="../docs/images/github-glass.png" width="160"> | **GitHub Streak**<br>[`github/`](github) | Public contributions, plus a commits / PRs / issues / reviews radar in large and extra large | Hourly | [Polished](https://claude.ai/artifact/EJU1xoPUw257Gfpwiuz2iB) · [Glass](https://claude.ai/artifact/7RDTfDc57CtL9YS7KEQtj5) |
 
-Previews show the Deskset design each widget is based on.
+The small previews in the table show the Deskset design each widget is based on.
 
 ## Install
 

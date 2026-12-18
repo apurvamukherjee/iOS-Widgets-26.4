@@ -1,1 +1,31 @@
-{"skill": "ac03dee0.b55de534", "harness": "1.1", "name": "Focus Timer Glass", "prompt": "My Deskset Focus widget as an iPhone widget in the glass theme: a 25 minute focus timer that counts down live, a Focusing label, today's total focus time, a bar of today's sessions, and Stop and Break buttons (5 minute breaks), in frosted gray and white.", "look": {"level": 3, "style": "Plain timer", "idea": "How long this focus session has left", "hero": "The live countdown, 48 bold", "archetype": "number", "palette": "frosted graphite ground, white focus, soft gray break, white ink", "type": "rounded, time bold"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": "second"}, {"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "ac03dee0.131373e4",
+ "harness": "1.1",
+ "name": "Focus Timer Glass",
+ "prompt": "My Deskset Focus widget as an iPhone widget in the glass theme: a 25 minute focus timer that counts down live, a Focusing label, today's total focus time, a bar of today's sessions, and Stop and Break buttons (5 minute breaks), in frosted gray and white.",
+ "look": {
+  "level": 3,
+  "style": "Plain timer",
+  "idea": "How long this focus session has left",
+  "hero": "The live countdown, 48 bold",
+  "archetype": "number",
+  "palette": "frosted graphite ground, white focus, soft gray break, white ink",
+  "type": "rounded, time bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

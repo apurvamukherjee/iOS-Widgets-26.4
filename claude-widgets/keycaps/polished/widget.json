@@ -1,1 +1,26 @@
-{"skill": "ac03dee0.72567e0b", "harness": "1.1", "name": "Keycaps", "prompt": "My Deskset Keycaps as an iPhone widget: the weekday, the day and the month as keycaps, and a mood key with a smiley that I tap to log how today feels.", "look": {"level": 3, "style": "Keycaps", "idea": "Today's date, and how today feels", "hero": "The day key in cobalt beside the mood key", "archetype": "tiles", "palette": "near black ground, light gray keys, cobalt day key, mood keys in lime, yellow or periwinkle", "type": "rounded, keys bold"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "ac03dee0.06d6665c",
+ "harness": "1.1",
+ "name": "Keycaps",
+ "prompt": "My Deskset Keycaps as an iPhone widget: the weekday, the day and the month as keycaps, and a mood key with a smiley that I tap to log how today feels.",
+ "look": {
+  "level": 3,
+  "style": "Keycaps",
+  "idea": "Today's date, and how today feels",
+  "hero": "The day key in cobalt beside the mood key",
+  "archetype": "tiles",
+  "palette": "near black ground, light gray keys, cobalt day key, mood keys in lime, yellow or periwinkle",
+  "type": "rounded, keys bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

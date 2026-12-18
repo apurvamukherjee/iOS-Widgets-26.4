@@ -14,8 +14,9 @@ const dayOf = (when, zone) => {
 const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
 const dayOfYear = day => day - dayAt(partsOf(day).year, 1, 1) + 1;
 
-// Glass: frosted graphite, white ink, the minute tick in white.
-const BG = "#1C1D21", INK = "#F4F5F7", GRAY = "#F4F5F7B3", MUTED = "#F4F5F78C", GREEN = "#FFFFFF";
+const GLASS = true;
+const BG = "#0E0F11", INK = "#F2F3F5", GRAY = "#F2F3F5B3", MUTED = "#F2F3F58C", GREEN = GLASS ? "#FFFFFF" : "#8FE04A";
+const GROUND = GLASS ? { mesh: ["#44464D", "#2A2C31", "#3A3C42", "#2C2E33", "#1D1E22", "#2E3035", "#383A40", "#222327", "#40424A"] } : { linear: ["#1E1F24", "#0B0C0E"] };
 
 // The clock in the iPhone's zone and 12 or 24 hour setting.
 const clockOf = ctx => {
@@ -56,11 +57,14 @@ const ticks = (W, H, only) => {
 };
 const bezel = (W, H, minute) => [
   Path({ d: ticks(W, H), width: W, height: H, stroke: { color: INK, opacity: 0.32 }, lineWidth: 1.5, lineCap: "round" }),
-  Path({ d: ticks(W, H, minute), width: W, height: H, stroke: GREEN, lineWidth: 3, lineCap: "round", accentable: true, label: "Minute " + minute }),
+  Path({ d: ticks(W, H, minute), width: W, height: H, stroke: GREEN, lineWidth: 3.5, lineCap: "round", accentable: true, shadow: { color: GREEN, radius: 5 }, label: "Minute " + minute }),
 ];
 
 const t = (s, font, weight, color, o = {}) => Text(String(s), { font, weight, color, lineLimit: 1, ...o });
-const timeText = (s, font, o = {}) => t(s, font, "bold", INK, { contentTransition: "numericText", accentable: true, ...o });
+const timeText = (s, font, o = {}) => t(s, font, "heavy", INK, { fontWidth: "expanded", contentTransition: "numericText", accentable: true, ...o });
+// The three parts of the day as icons; the one we are in is lit.
+const dayIcons = (h, font) => { const now = h >= 5 && h < 11 ? 0 : h >= 11 && h < 18 ? 1 : 2;
+  return HStack({ spacing: font, label: ["Morning", "Afternoon", "Night"][now] }, [["sun-horizon", 0], ["sun", 1], ["moon", 2]].map(([n, i]) => Icon(n, { font, weight: i === now ? "bold" : "regular", style: i === now && i === 2 ? "fill" : undefined, color: i === now ? INK : MUTED }))); };
 
 widget = {
   layout: 2,
@@ -75,17 +79,19 @@ widget = {
     const W = ctx.width, H = ctx.height, f = ctx.family, c = clockOf(ctx), today = dayOf(ctx.now, ctx.timeZone);
     const date = formatOf(ctx.locale, { timeZone: ctx.timeZone, weekday: "short", day: "numeric", month: "short" }).format(new Date(ctx.now));
     const [icon, part] = partOfDay(c.h);
-    const root = { fullBleed: true, padding: 0, containerBackground: { linear: [BG, BG] }, tint: GREEN, color: INK, design: "rounded", ...FULL };
+    const root = { fullBleed: true, padding: 0, containerBackground: GROUND, tint: GREEN, color: INK, ...FULL };
     const layer = (o, ...kids) => VStack({ padding: 20, ...FULL, ...o }, kids);
     const head = (o = {}) => HStack({ spacing: 6, ...o }, t(date, 15, "semibold", GRAY), Icon(icon, { font: 17, color: GRAY, label: part }));
+    const caps = formatOf(ctx.locale, { timeZone: ctx.timeZone, weekday: "short", day: "numeric", month: "short" }).formatToParts(new Date(ctx.now)).filter(x => x.type !== "literal").map(x => x.value.replace(".", "")).join(" ");
+    const hero = (font, o = {}, icons = true) => VStack({ spacing: 2, align: "center", ...o }, t(caps, 15, "semibold", GRAY, { textCase: "uppercase", tracking: 1.5 }), timeText(c.hour + ":" + c.min, font, { minScale: 0.8 }), icons ? dayIcons(c.h, 17) : null);
 
     if (f === "small")
-      return ZStack(root, bezel(W, H, c.m), layer({ spacing: 0 }, t(date, 13, "semibold", GRAY, { padding: { bottom: 2 } }), timeText(c.hour, 34), timeText(c.min, 34, { color: GRAY })));
+      return ZStack(root, bezel(W, H, c.m), layer({ spacing: 0 }, hero(28)));
     const left = 24 * 60 - (c.h * 60 + c.m), hoursLeft = Math.floor(left / 60), minsLeft = left % 60;
     const hours = Array.from({ length: 24 }, (_, i) => (i < c.h ? 1 : i === c.h ? Math.max(0.3, c.m / 60) : 0));
     const lamps = (w, columns, o = {}) => Dots({ data: hours, columns, gap: 0.3, shape: "rounded", color: GREEN, empty: { color: INK, opacity: 0.14 }, today: c.h, width: w, label: c.h + " of 24 hours gone", ...o });
     if (f === "medium")
-      return ZStack(root, bezel(W, H, c.m), layer({ spacing: 0, align: "leading" }, head(), timeText(c.hour + ":" + c.min, 48), Spacer({ minLength: 4 }), lamps(W - 40, 24)));
+      return ZStack(root, bezel(W, H, c.m), layer({ spacing: 8 }, hero(48), lamps(W - 80, 24, { height: 8 })));
 
     // Large and up: the hours of today as lamps, the passed ones lit; extra large adds the weeks of the year.
     const yd = dayOfYear(today), yearLen = dayOfYear(dayAt(partsOf(today).year, 12, 31)), wk = Math.floor((yd - 1) / 7);
@@ -97,11 +103,11 @@ widget = {
     if (f === "extraWide") {
       const col = (W - 40 - 32) / 2;
       return ZStack(root, bezel(W, H, c.m), HStack({ padding: 20, spacing: 32, align: "top", ...FULL },
-        VStack({ align: "leading", spacing: 0, width: col, maxHeight: "infinity", frameAlign: "topLeading" }, t(date, 15, "semibold", GRAY), timeText(c.hour + ":" + c.min, 48), dayLabel, lamps(col * 0.8, 6)),
+        VStack({ align: "leading", spacing: 0, width: col, maxHeight: "infinity", frameAlign: "topLeading" }, hero(48, { maxWidth: "infinity" }, false), dayLabel, lamps(col * 0.8, 6)),
         VStack({ align: "leading", spacing: 0, width: col, maxHeight: "infinity", frameAlign: "topLeading" }, yearLabel({ padding: { bottom: 8 } }), weeks(col, 9))));
     }
     const w = W - 40;
     return ZStack(root, bezel(W, H, c.m), layer({ align: "leading", spacing: 0, frameAlign: "topLeading" },
-      head(), timeText(c.hour + ":" + c.min, 48), dayLabel, lamps(w, f === "extraLarge" ? 6 : 8), f === "extraLarge" ? yearLabel() : null, f === "extraLarge" ? weeks(w, 13) : null));
+      hero(48, { maxWidth: "infinity", padding: { top: 12 } }, f !== "extraLarge"), dayLabel, lamps(w, f === "extraLarge" ? 6 : 8), f === "extraLarge" ? yearLabel() : null, f === "extraLarge" ? weeks(w, 13) : null));
   },
 };

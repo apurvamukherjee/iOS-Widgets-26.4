@@ -62,7 +62,7 @@ widget = {
   render(ctx) {
     const f = ctx.family, s = ctx.state, now = ctx.now, W = ctx.width, list = fresh(ctx), it = pick(list, now), today = dayOf(now, ctx.timeZone);
     const t = (str, font, weight, color, o = {}) => Text(String(str), { font, weight, color, lineLimit: 1, ...o });
-    const root = { containerBackground: { linear: [BG, BG] }, tint: AMBER, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
+    const root = { containerBackground: { linear: ["#1C1D22", "#0B0C0E"] }, tint: AMBER, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
     const P = { privacy: true }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
     const refresh = Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, color: GRAY, width: 32, height: 32, frameAlign: f === "medium" ? "trailing" : "topTrailing" }));
     const dayTitle = sayDay(today, ctx.locale, { weekday: "short", day: "numeric" });

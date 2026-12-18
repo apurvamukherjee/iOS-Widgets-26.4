@@ -18,7 +18,10 @@ const weekOf = (day, firstWeekday = 0) => daysFrom(day - (partsOf(day).weekday -
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
 
 const FOCUS_MIN = 25, BREAK_MIN = 5;
-const BG = "#0E0F11", INK = "#F2F3F5", GRAY = "#F2F3F5B3", MUTED = "#F2F3F58C", SKY = "#5BB8FF", SKY_INK = "#06233D", LIME = "#9BEA4E", LIME_INK = "#16300A", WELL = "#24262B";
+const GLASS = false;
+const BG = "#0E0F11", INK = "#F2F3F5", GRAY = "#F2F3F5B3", MUTED = "#F2F3F58C";
+const SKY = GLASS ? "#ECEDF0" : "#5BB8FF", SKY_INK = GLASS ? "#17181B" : "#06233D", LIME = GLASS ? "#A7AAB2" : "#9BEA4E", LIME_INK = GLASS ? "#111214" : "#16300A", WELL = GLASS ? "#FFFFFF2E" : "#2A2C31";
+const GROUND = GLASS ? { mesh: ["#44464D", "#2A2C31", "#3A3C42", "#2C2E33", "#1D1E22", "#2E3035", "#383A40", "#222327", "#40424A"] } : { linear: ["#1C1D22", "#0B0C0E"] };
 
 // End the running timer and keep what it did. A focus session counts from 1 minute on.
 const commit = ctx => {
@@ -60,28 +63,28 @@ widget = {
   render(ctx) {
     const f = ctx.family, W = ctx.width, v = view(ctx), s = v.s;
     const t = (str, font, weight, color, o = {}) => Text(String(str), { font, weight, color, lineLimit: 1, ...o });
-    const root = { containerBackground: { linear: [BG, BG] }, tint: SKY, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
+    const root = { containerBackground: GROUND, tint: SKY, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
     const tint = v.brk ? LIME : SKY, tintInk = v.brk ? LIME_INK : SKY_INK;
     const stateWord = v.on ? (v.brk ? "On a break" : "Focusing") : "Ready to focus";
-    const chip = HStack({ spacing: 6 }, Icon(v.brk ? "coffee" : "target", { font: 17, weight: "semibold", color: v.on ? tint : GRAY }), t(stateWord, 15, "semibold", v.on ? tint : GRAY));
-    const total = t(fmtMin(v.todayMin) + " today", 15, "regular", GRAY, { fixedSize: true });
+    const chip = HStack({ spacing: 6, padding: { horizontal: 10, vertical: 1 }, background: { color: v.on ? tint : INK, opacity: 0.16 }, clip: "capsule" }, Icon(v.brk ? "coffee" : "target", { font: 17, weight: "bold", color: v.on ? tint : INK }), t(v.on ? (v.brk ? "Break" : "Focusing") : "Ready", 15, "semibold", v.on ? tint : INK));
+    const total = t(f === "medium" ? fmtMin(v.todayMin) : fmtMin(v.todayMin) + " today", 15, "semibold", GRAY, { fixedSize: true });
     const face = { font: f === "small" ? 34 : 48, weight: "bold", color: INK, lineLimit: 1, monospacedDigit: true, accentable: true, height: f === "small" ? 41 : 58, maxWidth: "infinity", frameAlign: "leading" };
     const clock = v.on ? Text({ timerInterval: [s.startedAt, s.endsAt], countsDown: true, ...face }) : Text(FOCUS_MIN + ":00", face);
 
     // Today's sessions as segments, each as wide as it was long; the running one fills live.
-    const segs = w => {
+    const segs = (w, sh = 12) => {
       const done = v.today.slice(-8), room = w - 4 * Math.max(0, done.length), sum = Math.max(FOCUS_MIN * 60000 * 4, done.reduce((a, x) => a + (x.e - x.s), 0) + (v.on ? s.endsAt - s.startedAt : 0));
-      return HStack({ spacing: 4, height: 12, width: w, label: count(v.today.filter(x => x.k === "f").length) + " today" },
-        done.map(x => Capsule({ fill: x.k === "b" ? LIME : SKY, width: Math.max(8, room * (x.e - x.s) / sum), height: 12 })),
-        v.on ? ZStack({ width: Math.max(12, room * (s.endsAt - s.startedAt) / sum), height: 12 }, Progress({ timerInterval: [s.startedAt, s.endsAt], tint })) : null,
-        Capsule({ fill: { color: INK, opacity: 0.15 }, height: 12, maxWidth: "infinity" }));
+      return HStack({ spacing: 4, height: sh, width: w, label: count(v.today.filter(x => x.k === "f").length) + " today" },
+        done.map(x => RoundedRectangle({ radius: 4, fill: x.k === "b" ? LIME : SKY, width: Math.max(8, room * (x.e - x.s) / sum), height: sh })),
+        v.on ? ZStack({ width: Math.max(12, room * (s.endsAt - s.startedAt) / sum), height: sh }, Progress({ timerInterval: [s.startedAt, s.endsAt], tint })) : null,
+        RoundedRectangle({ radius: 4, fill: { color: INK, opacity: 0.15 }, height: sh, maxWidth: "infinity" }));
     };
     const count = n => n + (n === 1 ? " focus session" : " focus sessions");
     const main = (o = {}) => Button({ action: v.on && !v.brk ? "stop" : "start" },
-      HStack({ spacing: 6, height: f === "small" ? 36 : 40, maxWidth: "infinity", background: tint, cornerRadius: 12, ...o },
+      HStack({ spacing: 6, height: f === "large" || f === "extraLarge" || f === "extraWide" ? 40 : 36, maxWidth: "infinity", background: tint, cornerRadius: 12, ...o },
         Icon(v.on && !v.brk ? "stop" : "play", { font: 17, weight: "bold", color: tintInk }), t(v.on && !v.brk ? "Stop" : "Focus", 15, "semibold", tintInk, { padding: { trailing: 4 } })));
     const second = Button({ action: v.brk ? "stop" : "brk" },
-      HStack({ spacing: 6, height: 40, maxWidth: "infinity", background: WELL, cornerRadius: 12 },
+      HStack({ spacing: 6, height: f === "medium" ? 36 : 40, maxWidth: "infinity", background: WELL, cornerRadius: 12 },
         Icon(v.brk ? "x" : "coffee", { font: 17, weight: "semibold", color: INK }), t(v.brk ? "End break" : "Break", 15, "semibold", INK, { padding: { trailing: 4 } })));
     const buttons = HStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } }, main(), second);
 
@@ -89,12 +92,12 @@ widget = {
       return VStack({ ...root, spacing: 0, align: "leading" }, t(v.on ? (v.brk ? "Break" : "Focusing") : "Focus", 15, "semibold", v.on ? tint : GRAY), clock,
         t(fmtMin(v.todayMin) + " today", 13, "regular", GRAY), Spacer({ minLength: 4 }), main({ margin: { horizontal: -4, bottom: -4 } }));
     if (f === "medium")
-      return VStack({ ...root, spacing: 0, align: "leading" }, HStack({ spacing: 8 }, chip, Spacer({ minLength: 4 }), total), clock, Spacer({ minLength: 4 }), buttons);
+      return VStack({ ...root, spacing: 0, align: "leading" }, HStack({ spacing: 8 }, chip, Spacer({ minLength: 4 }), total), clock, segs(W - 48, 6), Spacer({ minLength: 2 }), buttons);
 
     // Large and up: the timer, today's segments, the buttons, then the week as columns.
     const colW = f === "extraWide" ? (W - 40 - 32) / 2 : W - 40;
     const top = VStack({ spacing: 0, align: "leading", width: colW }, HStack({ spacing: 8 }, chip, Spacer({ minLength: 4 }), total), clock, segs(colW), Spacer({ minLength: 16, maxHeight: 16 }), buttons);
-    const week = weekOf(v.day, 1), mins = week.map(d => v.minutesOn(d)), most = Math.max(FOCUS_MIN * 4, ...mins), h = f === "large" ? 100 : f === "extraLarge" ? 220 : 110, cw = (colW - 6 * 10) / 7;
+    const week = weekOf(v.day, 1), mins = week.map(d => v.minutesOn(d)), most = Math.max(FOCUS_MIN * 4, ...mins), h = f === "large" ? 100 : f === "extraLarge" ? 220 : 104, cw = (colW - 6 * 10) / 7;
     const weekBlock = VStack({ spacing: 8, align: "leading", width: colW },
       t("This week · " + fmtMin(mins.reduce((a, b) => a + b, 0)), 15, "semibold", INK),
       ZStack({ label: "Focus this week: " + week.map((d, i) => sayDay(d, ctx.locale, { weekday: "short" }) + " " + mins[i] + " min").join(", ") }, HStack({ spacing: 10, align: "bottom" }, week.map((d, i) => VStack({ spacing: 4, width: cw },

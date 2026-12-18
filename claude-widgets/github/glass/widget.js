@@ -24,8 +24,9 @@ const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 const fmtN = (n, locale) => new Intl.NumberFormat(locale, { notation: n >= 10000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(n);
 
 const SEARCHES = [["commits", "commits?q=author:" + USER], ["prs", "issues?q=author:" + USER + "+type:pr"], ["issues", "issues?q=author:" + USER + "+type:issue"], ["reviews", "issues?q=reviewed-by:" + USER + "+type:pr"]];
-// Glass: frosted graphite, the grid and radar in white.
-const BG = "#1C1D21", INK = "#F4F5F7", GRAY = "#F4F5F7B3", MUTED = "#F4F5F78C", LIME = "#FFFFFF", WELL = "#33353B";
+const GLASS = true;
+const BG = "#0E0F11", INK = "#F2F3F5", GRAY = "#F2F3F5B3", MUTED = "#F2F3F58C", LIME = GLASS ? "#FFFFFF" : "#4FD15C", WELL = "#1C1E22";
+const GROUND = GLASS ? { mesh: ["#44464D", "#2A2C31", "#3A3C42", "#2C2E33", "#1D1E22", "#2E3035", "#383A40", "#222327", "#40424A"] } : { linear: ["#1C1D22", "#0B0C0E"] };
 
 widget = {
   layout: 2,
@@ -63,7 +64,7 @@ widget = {
   render(ctx) {
     const f = ctx.family, W = ctx.width, v = view(ctx);
     const t = (str, font, weight, color, o = {}) => Text(String(str), { font, weight, color, lineLimit: 1, ...o });
-    const root = { containerBackground: { linear: [BG, BG] }, tint: LIME, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
+    const root = { containerBackground: GROUND, tint: LIME, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
     const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
     const refresh = Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, color: GRAY, width: 32, height: 32, frameAlign: "topTrailing" }));
     const heroText = v.loaded ? count(v.run, "day") : "– days";
@@ -84,11 +85,13 @@ widget = {
         Dots({ data: last7, columns: 7, gap: 0.3, shape: "rounded", color: LIME, empty: { color: INK, opacity: 0.12 }, today: 6, width: w, height: w / 8.8, label: "Last 7 days" }));
     }
     if (f === "medium") {
-      const gh = ctx.height - 40, cell = gh / (7 + 6 * 0.3), weeks = Math.floor((W - 40 - 140 - 40 + cell * 0.3) / (cell * 1.3));
-      return ZStack({ align: "topTrailing", ...root }, HStack({ spacing: 16, align: "top", ...FULL },
-        VStack({ align: "leading", spacing: 0, width: 124, maxHeight: "infinity", frameAlign: "topLeading" }, hero(28), t(sub, 15, "regular", GRAY, { padding: { top: 2 } }), Spacer(),
-          t("Best " + count(v.best, "day"), 13, "regular", MUTED, LEFT)),
-        grid(weeks, weeks * cell + (weeks - 1) * cell * 0.3, gh), Spacer({ minLength: 0 })), refresh);
+      // The streak over the grid at the left, the radar of commits, PRs, issues and reviews at the right.
+      const H = ctx.height - 40, leftW = 150, head = 34, gh = H - head - 6, cell = gh / (7 + 6 * 0.3), weeks = Math.floor((leftW + cell * 0.3) / (cell * 1.3));
+      return ZStack({ align: "topTrailing", ...root }, HStack({ spacing: 12, align: "top", ...FULL },
+        VStack({ align: "leading", spacing: 6, width: leftW, maxHeight: "infinity", frameAlign: "topLeading" },
+          HStack({ spacing: 6, align: "baseline", height: head }, Link(PROFILE, HStack({ spacing: 6, align: "baseline" }, t(v.loaded ? String(v.run) : "–", 28, "bold", INK, { contentTransition: "numericText", accentable: true }), t("day streak", 15, "regular", GRAY)))),
+          grid(weeks, weeks * cell + (weeks - 1) * cell * 0.3, gh)),
+        radar(W - 40 - leftW - 12 - 30, H, ctx.state.radar || {}, ctx.locale, true)), refresh);
     }
     // Large and up: the hero, the grid, then the numbers; extra large adds the months as bars.
     const colW = f === "extraWide" ? (W - 40 - 32) / 2 : W - 40;
@@ -112,12 +115,12 @@ widget = {
 };
 
 // The radar: 4 axes on a log scale (10,000 at the rim), labels at the ends, the side ones turned like the Deskset mock-up.
-function radar(w, h, r, locale) {
-  const side = 20, d = Math.max(40, Math.min(w - 2 * side - 8, h - 2 * 18 - 8)), INK15 = { color: INK, opacity: 0.15 };
+function radar(w, h, r, locale, tight) {
+  const side = tight ? 24 : 20, d = Math.max(40, Math.min(w - 2 * side - 4, h - 2 * 18 - 8)), INK15 = { color: INK, opacity: 0.15 };
   const k = v => (v == null ? 0.02 : Math.max(0.02, Math.min(1, Math.log10(1 + v) / 4)) * 0.5), q = x => Math.round(x * 1e4) / 1e4;
   const c = k(r.commits), rv = k(r.reviews), is = k(r.issues), pr = k(r.prs);
   const shape = [["M", 0.5, q(0.5 - c)], ["L", q(0.5 + rv), 0.5], ["L", 0.5, q(0.5 + is)], ["L", q(0.5 - pr), 0.5], ["Z"]];
-  const say = (v, word) => (v == null ? "– " : fmtN(v, locale) + " ") + word;
+  const say = (v, word) => (v == null ? "– " : (tight && v >= 1000 ? new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(v) : fmtN(v, locale)) + " ") + word;
   const lab = (s, o) => Text(s, { font: 13, weight: "semibold", color: GRAY, lineLimit: 1, fixedSize: true, ...o });
   return ZStack({ width: w, height: h, label: [say(r.commits, "commits"), say(r.prs, "pull requests"), say(r.issues, "issues"), say(r.reviews, "reviews")].join(", ") },
     Circle({ stroke: INK15, lineWidth: 1, width: d, height: d }), Circle({ stroke: INK15, lineWidth: 1, width: d / 2, height: d / 2 }),
@@ -125,7 +128,9 @@ function radar(w, h, r, locale) {
     Path({ d: shape, width: d, height: d, fill: { color: LIME, opacity: 0.3 } }),
     Path({ d: shape, width: d, height: d, stroke: LIME, lineWidth: 2, accentable: true }),
     lab(say(r.commits, "commits"), { offset: { x: 0, y: -(d / 2 + 11) } }), lab(say(r.issues, "issues"), { offset: { x: 0, y: d / 2 + 11 } }),
-    lab(say(r.prs, "PRs"), { rotation: -90, offset: { x: -(d / 2 + 12), y: 0 } }), lab(say(r.reviews, "reviews"), { rotation: 90, offset: { x: d / 2 + 12, y: 0 } }));
+    // Medium has no room for turned words: the side axes show an icon over the number.
+    tight ? VStack({ spacing: 0, offset: { x: -(d / 2 + 14), y: 0 } }, Icon("git-pull-request", { font: 17, color: GRAY }), lab(r.prs == null ? "–" : fmtN(r.prs, locale))) : lab(say(r.prs, "PRs"), { rotation: -90, offset: { x: -(d / 2 + 12), y: 0 } }),
+    tight ? VStack({ spacing: 0, offset: { x: d / 2 + 14, y: 0 } }, Icon("eye", { font: 17, color: GRAY }), lab(r.reviews == null ? "–" : fmtN(r.reviews, locale))) : lab(say(r.reviews, "reviews"), { rotation: 90, offset: { x: d / 2 + 12, y: 0 } }));
 }
 
 // What each size reads: today, the streak, the best run, this week.

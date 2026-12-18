@@ -19,15 +19,22 @@ const weekOf = (day, firstWeekday = 0) => daysFrom(day - (partsOf(day).weekday -
 const daysInMonth = (year, month) => partsOf(dayAt(year, month + 1, 0)).n;
 const weekdayLabels = (locale, firstWeekday = 0, width = "narrow") => daysFrom(3 + firstWeekday, 7).map(day => sayDay(day, locale, { weekday: width }));
 
-// Glass: frosted graphite keys with white type; a logged mood lights its key white.
-const BG = "#1C1D21", INK = "#F4F5F7", GRAY = "#F4F5F7B3", KEY = "#3E4047", KEY_INK = "#F4F5F7", BLUE = "#55585F";
+const GLASS = true;
+const BG = "#0E0F11", INK = "#F2F3F5", GRAY = "#F2F3F5B3";
+const GROUND = GLASS ? { mesh: ["#44464D", "#2A2C31", "#3A3C42", "#2C2E33", "#1D1E22", "#2E3035", "#383A40", "#222327", "#40424A"] } : { linear: ["#1A1B1F", "#0B0C0E"] };
+// A key's colors: its top face as a soft gradient, and the darker skirt that shows under it.
+const CAP = GLASS
+  ? { light: ["#6A6D75", "#4C4E55", "#26272B", "#FFFFFF"], blue: ["#6A6D75", "#4C4E55", "#26272B", "#FFFFFF"], empty: ["#55575E", "#3C3E44", "#202125", "#FFFFFF"] }
+  : { light: ["#FFFFFF", "#D6D8DF", "#8E919C", "#17181B"], blue: ["#4F6BFF", "#2340E6", "#13238F", "#FFFFFF"], empty: ["#3A3C42", "#2B2D32", "#16171A", "#F2F3F5"] };
 const MOODS = {
-  great: { word: "Great", icon: "smiley", face: "#ECEDF0", ink: "#17181B" },
-  okay: { word: "Okay", icon: "smiley-meh", face: "#ECEDF0", ink: "#17181B" },
-  low: { word: "Low", icon: "smiley-sad", face: "#ECEDF0", ink: "#17181B" },
+  great: { word: "Great", mouth: [["M", 0.24, 0.56], ["Q", 0.5, 0.92, 0.76, 0.56]], cap: GLASS ? CAP.light : ["#BDF27F", "#86D83A", "#3F7A12", "#16300A"] },
+  okay: { word: "Okay", mouth: [["M", 0.28, 0.68], ["L", 0.72, 0.68]], cap: GLASS ? CAP.light : ["#FFE27A", "#F5C531", "#9A7404", "#3A2A00"] },
+  low: { word: "Low", mouth: [["M", 0.26, 0.78], ["Q", 0.5, 0.5, 0.74, 0.78]], cap: GLASS ? CAP.light : ["#BCC8FF", "#8DA2FF", "#3E50B8", "#121C4A"] },
 };
 const ORDER = ["great", "okay", "low"];
 const EMPTY_KEY = "#2A2C31";
+// A smiley drawn as strokes: 2 eyes and the mood's mouth.
+const face = (m, s, ink, label) => Path({ d: [["M", 0.34, 0.28], ["L", 0.34, 0.42], ["M", 0.66, 0.28], ["L", 0.66, 0.42], ...m.mouth], width: s, height: s, stroke: ink, lineWidth: Math.max(3, Math.round(s * 0.09)), lineCap: "round", privacy: true, label });
 
 const setMood = (ctx, mood) => {
   const today = dayOf(ctx.now, ctx.timeZone), log = { ...(ctx.state.log || {}) };
@@ -51,20 +58,23 @@ widget = {
     const today = dayOf(ctx.now, ctx.timeZone), p = partsOf(today), mood = MOODS[log[today]];
     const wd = sayDay(today, ctx.locale, { weekday: "short" }), mon = sayDay(today, ctx.locale, { month: "short" });
     const t = (s, font, weight, color, o = {}) => Text(String(s), { font, weight, color, lineLimit: 1, ...o });
-    const root = { containerBackground: { linear: [BG, BG] }, tint: "#ECEDF0", color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
+    const root = { containerBackground: GROUND, tint: "#9BEA4E", color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
 
-    // One key: a flat rounded block with its label in the middle.
-    const key = (w, h, face, border, ...kids) => ZStack({ width: w, height: h }, RoundedRectangle({ radius: 10, fill: face, border }), kids);
-    const label = (s, font, color, o = {}) => t(s, font, "bold", color, { minScale: 0.7, ...o });
+    // One key: a raised cap, its face lighter at the top, with a skirt that shows under it.
+    const key = (w, h, cap, ...kids) => ZStack({ width: w, height: h, align: "top" },
+      RoundedRectangle({ radius: 12, fill: cap[2], width: w, height: h }),
+      ZStack({ width: w - 6, height: h - 9, offset: { x: 0, y: 2 } },
+        RoundedRectangle({ radius: 10, fill: { linear: [cap[0], cap[1]], from: "top", to: "bottom" } }), kids));
+    const label = (s, font, cap, o = {}) => t(s, font, "bold", cap[3], { design: "monospaced", textCase: "uppercase", minScale: 0.7, ...o });
     const dayFont = font => (font >= 28 ? 48 : 28);
     const dateKeys = (w, h, font) => [
-      key(w, h, KEY, undefined, label(wd, font, KEY_INK)),
-      key(w, h, BLUE, { color: "#FFFFFF", width: 2 }, label(p.n, dayFont(font), "#FFFFFF", { accentable: true })),
-      key(w, h, KEY, undefined, label(mon, font, KEY_INK)),
+      key(w, h, CAP.light, label(wd, font, CAP.light)),
+      key(w, h, CAP.blue, label(p.n, dayFont(font), CAP.blue, { accentable: true })),
+      key(w, h, CAP.light, label(mon, font, CAP.light)),
     ];
     const moodKey = (w, h, font) => Button({ action: "cycle", style: "plain" },
-      key(w, h, mood ? mood.face : EMPTY_KEY, undefined, mood
-        ? Icon(mood.icon, { font, weight: "bold", color: mood.ink, privacy: true, label: "Mood: " + mood.word + ". Change mood" })
+      key(w, h, mood ? mood.cap : CAP.empty, mood
+        ? face(mood, Math.min(w, h) * 0.62, mood.cap[3], "Mood: " + mood.word + ". Change mood")
         : Icon("plus", { font: 28, weight: "bold", color: INK, label: "Log today's mood" })));
     const moodLine = mood ? "Feeling " + mood.word.toLowerCase() + " today" : "How is today going?";
 
@@ -83,9 +93,9 @@ widget = {
     const xl = f === "extraLarge" || f === "extraWide", colW = f === "extraWide" ? (W - 40 - 32) / 2 : W - 40;
     const k = (colW - 24) / 4;
     const picker = HStack({ spacing: 8, maxWidth: "infinity" }, ORDER.map(m => Button({ action: "pick", args: { mood: m }, style: "plain" },
-      HStack({ spacing: 6, height: 44, maxWidth: "infinity", background: log[today] === m ? MOODS[m].face : { color: INK, opacity: 0.1 }, cornerRadius: 12 },
-        Icon(MOODS[m].icon, { font: 17, weight: "bold", color: log[today] === m ? MOODS[m].ink : INK, label: log[today] === m ? "Chosen" : undefined }),
-        t(MOODS[m].word, 15, "semibold", log[today] === m ? MOODS[m].ink : INK, { padding: { trailing: 4 } })))));
+      HStack({ spacing: 6, height: 44, maxWidth: "infinity", background: log[today] === m ? MOODS[m].cap[1] : { color: INK, opacity: 0.1 }, cornerRadius: 12 },
+        face(MOODS[m], 20, log[today] === m ? MOODS[m].cap[3] : INK, log[today] === m ? "Chosen" : undefined),
+        t(MOODS[m].word, 15, "semibold", log[today] === m ? MOODS[m].cap[3] : INK, { padding: { trailing: 4 } })))));
     const week = weekOf(today, 1), letters = weekdayLabels(ctx.locale, 1);
     const wk = (colW - 6 * 8) / 7;
     const logged = week.filter(d => log[d]).length;
@@ -93,8 +103,8 @@ widget = {
     const weekCells = week.map((d, i) => {
       const m = MOODS[log[d]], future = d > today;
       return VStack({ spacing: 4, width: wk },
-        ZStack({ width: wk, height: wk }, RoundedRectangle({ radius: 10, fill: m ? m.face : future ? { color: INK, opacity: 0.06 } : EMPTY_KEY, border: d === today ? { color: INK, width: 2 } : undefined }),
-          m ? Icon(m.icon, { font: 20, weight: "bold", color: m.ink, privacy: true, label: sayDay(d, ctx.locale, { weekday: "long" }) + ": " + m.word }) : null),
+        ZStack({ width: wk, height: wk }, RoundedRectangle({ radius: 10, fill: m ? m.cap[1] : future ? { color: INK, opacity: 0.06 } : EMPTY_KEY, border: d === today ? { color: INK, width: 2 } : undefined }),
+          m ? face(m, wk * 0.6, m.cap[3], sayDay(d, ctx.locale, { weekday: "long" }) + ": " + m.word) : null),
         t(letters[i], 13, d === today ? "bold" : "regular", d === today ? INK : GRAY));
     });
     const kh = f === "extraLarge" ? k : f === "extraWide" ? k + 30 : k + 50;
@@ -106,7 +116,7 @@ widget = {
 
     // Extra large: the whole month as dots, each in its mood's color.
     const first = dayAt(p.year, p.month, 1), lead = (partsOf(first).weekday + 6) % 7, n = daysInMonth(p.year, p.month);
-    const monthData = [...Array(lead).fill(null), ...daysFrom(first, n).map(d => (MOODS[log[d]] ? MOODS[log[d]].face : 0))];
+    const monthData = [...Array(lead).fill(null), ...daysFrom(first, n).map(d => (MOODS[log[d]] ? (GLASS ? [1, 0.7, 0.4][ORDER.indexOf(log[d])] : MOODS[log[d]].cap[1]) : 0))];
     const counts = ORDER.map(m => daysFrom(first, n).filter(d => log[d] === m).length);
     const monthBlock = VStack({ align: "leading", spacing: 8, width: colW },
       t(sayDay(today, ctx.locale, { month: "long" }) + " · " + ORDER.map((m, i) => counts[i] + " " + MOODS[m].word.toLowerCase()).join(", "), 15, "semibold", INK, { minScale: 0.8, privacy: true }),
