@@ -1,0 +1,41 @@
+{
+ "skill": "ac03dee0.d4046648",
+ "harness": "1.1",
+ "name": "Agenda",
+ "prompt": "My Deskset Agenda as an iPhone widget: today's events from Google Calendar, what is on now and next with times, and a timeline of the hours with a line at now.",
+ "look": {
+  "level": 3,
+  "style": "Departure board",
+  "idea": "What is on now and next today",
+  "hero": "The next event with its time chip",
+  "archetype": "color-coded list",
+  "palette": "near black ground, amber chip for the next event, gray chips for the rest",
+  "type": "rounded, rows 15 semibold over 15"
+ },
+ "hosts": [
+  "www.google.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Google Calendar",
+  "tools": [
+   "list_events"
+  ],
+  "reads": [
+   "list_events"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 10
+  }
+ ]
+}
