@@ -1,0 +1,166 @@
+<div align="center">
+
+<img src="docs/images/hero.png" alt="Deskset widgets in the polished and glass looks" width="760">
+
+# iPhone Widgets for iOS 26.4
+
+**A small library of Home Screen widgets, each drawn twice: a full-colour polished look and a Clear glass look.**
+
+![iOS 26.4+](https://img.shields.io/badge/iOS-26.4%2B-0A84FF?style=flat-square&logo=apple&logoColor=white)
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-555?style=flat-square&logo=apple&logoColor=white)
+![Xcode 16+](https://img.shields.io/badge/Xcode-16%2B-147EFB?style=flat-square&logo=xcode&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/SwiftUI-WidgetKit-F05138?style=flat-square&logo=swift&logoColor=white)
+
+[Widgets](#the-widgets) · [Two ways to install](#two-ways-to-install) · [Deskset in Xcode](#deskset-xcode-project) · [Claude widgets](#claude-iphone-widgets) · [Limits](#limits) · [Screenshots](#screenshots)
+
+</div>
+
+---
+
+## What's inside
+
+| | Path | What it is | Runs on |
+|---|---|---|---|
+| 🧱 | [`Deskset/`](Deskset) | SwiftUI + WidgetKit Xcode project with ten widget layouts | iPhone (iOS 17+, glass on iOS 26) and Mac (macOS 14+) |
+| ✳️ | [`claude-widgets/`](claude-widgets) | The same designs as widgets for the Claude app, no Xcode needed | iPhone and iPad on iOS 26.4+ |
+| 🎨 | [`design/`](design) | The scripts that draw the design sheets | Any machine with Python |
+| 🖼️ | [`docs/images/`](docs/images) | Every preview used in this README | |
+
+## The widgets
+
+Every widget has two looks. **Polished** is the default full-colour version. **Glass** turns on by itself when the Home Screen is set to Clear or Tinted on iOS 26, where only white and opacity survive and the wallpaper shows through.
+
+### Tick clock
+A digital clock ringed by 60 minute ticks. Ticks you've passed brighten towards the current minute, which glows lime. The sun and moon row shows the part of the day.
+
+<img src="docs/images/tick-clock-compare.png" alt="Tick clock, polished and glass" width="100%">
+
+<details><summary>Stacked small version</summary>
+
+<img src="docs/images/tick-clock-stacked-compare.png" alt="Tick clock stacked, polished and glass" width="70%">
+</details>
+
+### Dial
+An analogue face with oversized, outlined 12, 3, 6 and 9 on cobalt, and a lime hour hand.
+
+<img src="docs/images/dial-compare.png" alt="Dial, polished and glass" width="70%">
+
+### Keycaps
+The day, date, month and your mood as chunky mechanical keycaps in a pixel font. Tap the mood key to change it.
+
+<img src="docs/images/keycaps-compare.png" alt="Keycaps, polished and glass" width="70%">
+<img src="docs/images/keycaps-wide-compare.png" alt="Keycaps wide, polished and glass" width="100%">
+
+### GitHub streak
+Your current streak, a contribution grid for recent weeks, and a radar of commits, pull requests, reviews and issues. Reads public data only, no token.
+
+<img src="docs/images/github-compare.png" alt="GitHub streak, polished and glass" width="100%">
+
+### Memory
+Used memory out of the total, as a dot grid split into apps, wired and compressed, with a refresh button.
+
+<img src="docs/images/memory-compare.png" alt="Memory, polished and glass" width="70%">
+
+### Focus
+A focus timer with today's total, a bar of focus and break blocks, and Stop and Break buttons.
+
+<img src="docs/images/focus-compare.png" alt="Focus, polished and glass" width="70%">
+
+### Agenda
+Today's calendar as a timeline with a now line and the next event in the corner.
+
+<img src="docs/images/agenda-compare.png" alt="Agenda, polished and glass" width="100%">
+
+### Checkup
+A health check for the device: free storage, uptime, and a warning strip when something needs a look.
+
+<img src="docs/images/checkup-compare.png" alt="Checkup, polished and glass" width="70%">
+
+<details><summary>Full design sheets</summary>
+
+| Polished | Glass |
+|---|---|
+| <img src="docs/images/sheet-polished.png" width="380"> | <img src="docs/images/sheet-glass.png" width="380"> |
+</details>
+
+## Two ways to install
+
+| | Claude widgets | Deskset Xcode project |
+|---|---|---|
+| Needs | The Claude app on iOS 26.4 or later | A Mac with Xcode 16+, an Apple ID |
+| iPhone / iPad | ✅ | ✅ (iOS 17+, glass on iOS 26) |
+| Mac desktop | ❌ | ✅ (macOS 14+) |
+| Build step | None | Build and run from Xcode |
+| Free Apple ID | Not needed | iPhone build expires after 7 days |
+
+## Deskset Xcode project
+
+1. Clone the repo and open `Deskset/Deskset.xcodeproj` in Xcode 16 or later.
+   ```sh
+   git clone https://github.com/apurvamukherjee/iPhone-Widgets-IOS-26.4-.git
+   open iPhone-Widgets-IOS-26.4-/Deskset/Deskset.xcodeproj
+   ```
+2. Under **Signing & Capabilities**, pick your team for both targets, `Deskset` and `WidgetsExtension`. If the bundle ID is taken, change `com.apurvamukherjee` to your own prefix.
+3. **Mac:** choose *My Mac* and press Run. Right-click the desktop, choose **Edit Widgets**, and search for Deskset.
+4. **iPhone:** connect it, choose it as the destination and press Run. Developer Mode must be on (Settings → Privacy & Security). Then hold the Home Screen, tap **Edit → Add Widget**, and search for Deskset.
+5. Open the app on each device and press **Allow calendar access** for Agenda.
+
+**Turn on the glass look**
+- iPhone: hold the Home Screen, tap **Edit → Customize**, choose **Clear**.
+- Mac: **System Settings → Appearance → Icon & widget style → Clear**.
+
+**Make it yours**
+- GitHub user: `gitHubUser` at the top of [`Widgets/GitHub.swift`](Deskset/Widgets/GitHub.swift).
+- Colours: [`Widgets/Theme.swift`](Deskset/Widgets/Theme.swift), `KeyTone` in [`Widgets/Keycaps.swift`](Deskset/Widgets/Keycaps.swift), and the gradients in each widget's file.
+- Glass: every view reads `isGlass` from the environment.
+- Dial numerals: `numeralSteps` in [`Widgets/Dial.swift`](Deskset/Widgets/Dial.swift), as pen strokes in a 100 × 100 square.
+
+## Claude iPhone widgets
+
+These are the same designs rebuilt as widgets for the Claude app, so they install straight from the app with no Xcode.
+
+**Requirements:** the Claude app on an iPhone or iPad running **iOS 26.4 or later**. They don't run on the Mac desktop; use Deskset there.
+
+**Install**
+1. Open the widget's link in the Claude app and save it.
+2. Hold the Home Screen, tap **Edit → Add Widget**, choose **Claude**, and pick the widget and size.
+
+See [`claude-widgets/`](claude-widgets) for each widget's source and link.
+
+## Limits
+
+These come from WidgetKit and iOS, not from the designs.
+
+- **Real glass needs Clear or Tinted.** With full-colour icons the system doesn't let the wallpaper through a widget, so you get the polished look.
+- **Widgets are snapshots.** There's no ticking second hand. Clocks update each minute; Memory and GitHub refresh about every 15 minutes or when you tap refresh.
+- **No sync between devices.** Focus sessions and mood are stored per device.
+- **Free Apple ID builds expire.** A Deskset build on iPhone stops opening after 7 days; press Run again to renew it.
+- **Claude widgets are iPhone and iPad only**, on iOS 26.4 or later. Memory and Checkup read system stats, so they exist only in Deskset.
+
+## Screenshots
+
+Real Home Screen screenshots go here.
+
+<!-- screenshots: add files to docs/screenshots/ and list them below -->
+
+## Regenerating the previews
+
+The previews are cropped from the two design sheets:
+
+```sh
+python3 tools/previews.py "<folder with Deskset polished.png and Deskset glass.png>" docs/images
+```
+
+To redraw the sheets themselves, see [`design/`](design).
+
+## Repo layout
+
+```
+Deskset/            Xcode project (app + WidgetsExtension)
+  App/              host app, calendar permission
+  Widgets/          one Swift file per widget + Theme, PixelFont
+claude-widgets/     widgets for the Claude app (iOS 26.4+)
+design/             sheet generators (build.py, v2.py)
+tools/previews.py   crops and composes README images
+docs/images/        README images
+```
