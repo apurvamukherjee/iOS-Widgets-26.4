@@ -121,14 +121,14 @@ Six of the designs rebuilt as widgets for the Claude app, so they install straig
 
 **Requirements:** the Claude app on an iPhone or iPad running **iOS 26.4 or later**. They don't run on the Mac desktop; use Deskset there.
 
-| Widget | Size | Data | Updates |
-|---|---|---|---|
-| [Tick Clock](claude-widgets/tick-clock) | Medium | Device clock | Every minute |
-| [Cobalt Dial](claude-widgets/dial) | Small | Device clock | Every minute |
-| [Keycaps](claude-widgets/keycaps) | Small | Date, tap to log mood | Daily |
-| [Focus Timer](claude-widgets/focus) | Small | 25 min focus, 5 min breaks | Live countdown |
-| [Agenda](claude-widgets/agenda) | Medium | Google Calendar connector | Every 30 min |
-| [GitHub Streak](claude-widgets/github) | Medium | Public contributions | Hourly |
+| Widget | Data | Updates |
+|---|---|---|
+| [Tick Clock](claude-widgets/tick-clock) | Device clock | Every minute |
+| [Cobalt Dial](claude-widgets/dial) | Device clock | Every minute |
+| [Keycaps](claude-widgets/keycaps) | Date, tap to log mood | Daily |
+| [Focus Timer](claude-widgets/focus) | 25 min focus, 5 min breaks | Live countdown |
+| [Agenda](claude-widgets/agenda) | Google Calendar connector | Every 30 min |
+| [GitHub Streak](claude-widgets/github) | Public contributions | Hourly |
 
 **Install**
 1. Open the widget's link from [`claude-widgets/`](claude-widgets) in the Claude app.
