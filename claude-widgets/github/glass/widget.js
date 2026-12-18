@@ -23,7 +23,9 @@ const bestStreak = (markOf, first, today) => { let best = 0, run = 0; for (let d
 const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 const fmtN = (n, locale) => new Intl.NumberFormat(locale, { notation: n >= 10000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(n);
 
-const BG = "#0E0F11", INK = "#F2F3F5", GRAY = "#F2F3F5B3", MUTED = "#F2F3F58C", LIME = "#9BEA4E", WELL = "#1C1E22";
+const SEARCHES = [["commits", "commits?q=author:" + USER], ["prs", "issues?q=author:" + USER + "+type:pr"], ["issues", "issues?q=author:" + USER + "+type:issue"], ["reviews", "issues?q=reviewed-by:" + USER + "+type:pr"]];
+// Glass: frosted graphite, the grid and radar in white.
+const BG = "#1C1D21", INK = "#F4F5F7", GRAY = "#F4F5F7B3", MUTED = "#F4F5F78C", LIME = "#FFFFFF", WELL = "#33353B";
 
 widget = {
   layout: 2,
@@ -40,6 +42,14 @@ widget = {
     const from = rows[0].day, counts = [], levels = [];
     for (const x of rows) { counts[x.day - from] = x.c; levels[x.day - from] = x.l; }
     Object.assign(ctx.state, { from, counts: Array.from(counts, v => v || 0), levels: Array.from(levels, v => v || 0), total: +d.total?.lastYear || counts.reduce((a, b) => a + (b || 0), 0), at: ctx.now });
+    // The radar: public totals from GitHub's search. One that fails keeps its last value.
+    const totals = await Promise.all(SEARCHES.map(async ([key, path]) => {
+      const res = await fetch("https://api.github.com/search/" + path + "&per_page=1", { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new Error("HTTP " + res.status + " for search " + key + ": " + (await res.text()).slice(0, 200));
+      const j = await res.json();
+      return [key, typeof j?.total_count === "number" ? j.total_count : null];
+    }));
+    ctx.state.radar = { ...(ctx.state.radar || {}), ...Object.fromEntries(totals.filter(([, n]) => n !== null)) };
   },
   timeline(ctx) { const d = new Date(ctx.now); return [1, 2].map(i => ({ at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i).getTime() + 1000, state: {} })); },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
@@ -68,7 +78,6 @@ widget = {
     };
     const stat = (label, value) => VStack({ align: "leading", spacing: 2, ...LEFT }, t(label, 15, "regular", GRAY), t(value, 20, "bold", INK));
 
-    if (f === "small")
     if (f === "small") {
       const w = W - 40, last7 = daysFrom(v.day - 6, 7).map(d => v.levelOn(d) / 4);
       return VStack({ ...root, spacing: 0, align: "leading" }, hero(), t(sub, 15, "regular", GRAY, { padding: { top: 2 } }), Spacer({ minLength: 8 }),
@@ -83,12 +92,12 @@ widget = {
     }
     // Large and up: the hero, the grid, then the numbers; extra large adds the months as bars.
     const colW = f === "extraWide" ? (W - 40 - 32) / 2 : W - 40;
-    const weeks = f === "extraWide" ? 14 : 16, cell = colW / (weeks + (weeks - 1) * 0.3), gridH = cell * 7 + cell * 0.3 * 6;
-    const stats = f === "extraWide"
-      ? [HStack({ spacing: 16 }, stat("This week", fmtN(v.week, ctx.locale)), stat("Best streak", count(v.best, "day")), stat("Last year", fmtN(v.total, ctx.locale)))]
-      : [HStack({ spacing: 16 }, stat("Today", fmtN(v.today, ctx.locale)), stat("This week", fmtN(v.week, ctx.locale))), HStack({ spacing: 16 }, stat("Best streak", count(v.best, "day")), stat("Last year", fmtN(v.total, ctx.locale)))];
+    // Row 2: the grid at the left, the radar of commits, reviews, issues and PRs at the right.
+    const rowH = 150, cell = rowH / (7 + 6 * 0.3), weeks = 7, gridW = weeks * cell + (weeks - 1) * cell * 0.3;
+    const stats = HStack({ spacing: 16 }, stat("This week", fmtN(v.week, ctx.locale)), stat("Best streak", count(v.best, "day")), stat("Last year", fmtN(v.total, ctx.locale)));
     const top = VStack({ align: "leading", spacing: 12, width: colW },
-      HStack({ spacing: 8, align: "top" }, hero(), Spacer({ minLength: 32 })), grid(weeks, colW, gridH), ...stats);
+      HStack({ spacing: 8, align: "top" }, hero(), Spacer({ minLength: 32 })),
+      HStack({ spacing: 12, align: "center" }, grid(weeks, gridW, rowH), radar(colW - gridW - 12, rowH, ctx.state.radar || {}, ctx.locale)), stats);
     const months = Array.from({ length: 6 }, (_, i) => { const p = partsOf(v.day), m = (p.month - 1 - (5 - i) + 12) % 12, y = p.year - (p.month - 1 - (5 - i) < 0 ? 1 : 0); const a = dayAt(y, m + 1, 1), b = dayAt(y, m + 2, 1); let n = 0; for (let d = a; d < b && d <= v.day; d++) n += v.countOn(d); return { label: sayDay(a, ctx.locale, { month: "short" }), n }; });
     const most = Math.max(1, ...months.map(m => m.n)), bh = f === "extraWide" ? 200 : 96, bw = (colW - 5 * 12) / 6;
     const monthBlock = VStack({ align: "leading", spacing: 8, width: colW },
@@ -101,6 +110,23 @@ widget = {
     return ZStack({ align: "topTrailing", ...root }, VStack({ spacing: 24, align: "leading", ...FULL, frameAlign: "top" }, top, f === "extraLarge" ? monthBlock : null), refresh);
   },
 };
+
+// The radar: 4 axes on a log scale (10,000 at the rim), labels at the ends, the side ones turned like the Deskset mock-up.
+function radar(w, h, r, locale) {
+  const side = 20, d = Math.max(40, Math.min(w - 2 * side - 8, h - 2 * 18 - 8)), INK15 = { color: INK, opacity: 0.15 };
+  const k = v => (v == null ? 0.02 : Math.max(0.02, Math.min(1, Math.log10(1 + v) / 4)) * 0.5), q = x => Math.round(x * 1e4) / 1e4;
+  const c = k(r.commits), rv = k(r.reviews), is = k(r.issues), pr = k(r.prs);
+  const shape = [["M", 0.5, q(0.5 - c)], ["L", q(0.5 + rv), 0.5], ["L", 0.5, q(0.5 + is)], ["L", q(0.5 - pr), 0.5], ["Z"]];
+  const say = (v, word) => (v == null ? "– " : fmtN(v, locale) + " ") + word;
+  const lab = (s, o) => Text(s, { font: 13, weight: "semibold", color: GRAY, lineLimit: 1, fixedSize: true, ...o });
+  return ZStack({ width: w, height: h, label: [say(r.commits, "commits"), say(r.prs, "pull requests"), say(r.issues, "issues"), say(r.reviews, "reviews")].join(", ") },
+    Circle({ stroke: INK15, lineWidth: 1, width: d, height: d }), Circle({ stroke: INK15, lineWidth: 1, width: d / 2, height: d / 2 }),
+    Path({ d: [["M", 0.5, 0], ["L", 0.5, 1], ["M", 0, 0.5], ["L", 1, 0.5]], width: d, height: d, stroke: INK15, lineWidth: 1 }),
+    Path({ d: shape, width: d, height: d, fill: { color: LIME, opacity: 0.3 } }),
+    Path({ d: shape, width: d, height: d, stroke: LIME, lineWidth: 2, accentable: true }),
+    lab(say(r.commits, "commits"), { offset: { x: 0, y: -(d / 2 + 11) } }), lab(say(r.issues, "issues"), { offset: { x: 0, y: d / 2 + 11 } }),
+    lab(say(r.prs, "PRs"), { rotation: -90, offset: { x: -(d / 2 + 12), y: 0 } }), lab(say(r.reviews, "reviews"), { rotation: 90, offset: { x: d / 2 + 12, y: 0 } }));
+}
 
 // What each size reads: today, the streak, the best run, this week.
 function view(ctx) {

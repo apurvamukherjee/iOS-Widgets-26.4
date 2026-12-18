@@ -122,21 +122,21 @@ A health check for the device: free storage, uptime, and a warning strip when so
 
 ## Claude iPhone widgets
 
-Six of the designs rebuilt as widgets for the Claude app, so they install straight from the app with no Xcode.
+Six of the designs rebuilt as widgets for the Claude app, each in a polished and a glass version, so they install straight from the app with no Xcode.
 
 **Requirements:** the Claude app on an iPhone or iPad running **iOS 26.4 or later**. They don't run on the Mac desktop; use Deskset there.
 
-| Widget | Data | Updates |
-|---|---|---|
-| [Tick Clock](claude-widgets/tick-clock) | Device clock | Every minute |
-| [Cobalt Dial](claude-widgets/dial) | Device clock | Every minute |
-| [Keycaps](claude-widgets/keycaps) | Date, tap to log mood | Daily |
-| [Focus Timer](claude-widgets/focus) | 25 min focus, 5 min breaks | Live countdown |
-| [Agenda](claude-widgets/agenda) | Google Calendar connector | Every 30 min |
-| [GitHub Streak](claude-widgets/github) | Public contributions | Hourly |
+| Widget | Data | Updates | Open in Claude |
+|---|---|---|---|
+| [Tick Clock](claude-widgets/tick-clock) | Device clock | Every minute | [Polished](https://claude.ai/artifact/D1oqKey6LxCqXTja9XPrBN) · [Glass](https://claude.ai/artifact/SHMWEzpUyjNgbJ7LAQtjBE) |
+| [Cobalt Dial](claude-widgets/dial) | Device clock | Every minute | [Polished](https://claude.ai/artifact/8bhhqUw446trQuYc1JWWsJ) · [Glass](https://claude.ai/artifact/MNnLYH6rc4JBbfmRH4dWoC) |
+| [Keycaps](claude-widgets/keycaps) | Date, tap to log mood | Daily | [Polished](https://claude.ai/artifact/Q2iYtDLESHjzUUS41awiUd) · [Glass](https://claude.ai/artifact/5KuAPXpeueMY598qeqUxE1) |
+| [Focus Timer](claude-widgets/focus) | 25 min focus, 5 min breaks | Live countdown | [Polished](https://claude.ai/artifact/5fYtzig1CD1kJEEx821rX8) · [Glass](https://claude.ai/artifact/GkTozTsALAA66LsqEuxyMC) |
+| [Agenda](claude-widgets/agenda) | Google Calendar connector | Every 30 min | [Polished](https://claude.ai/artifact/E4ZqWNJZQFE9iGpYBnWy9k) · [Glass](https://claude.ai/artifact/GKT1oXRUZjsWsABGxMuona) |
+| [GitHub Streak](claude-widgets/github) | Public contributions, plus a commits / PRs / issues / reviews radar in large and extra large | Hourly | [Polished](https://claude.ai/artifact/EJU1xoPUw257Gfpwiuz2iB) · [Glass](https://claude.ai/artifact/7RDTfDc57CtL9YS7KEQtj5) |
 
 **Install**
-1. Open the widget's link from [`claude-widgets/`](claude-widgets) in the Claude app.
+1. Open the widget's Polished or Glass link in the Claude app.
 2. Hold the Home Screen, tap **Edit → Add Widget**, choose **Claude**, and pick the widget and size.
 3. Agenda asks you to connect Google Calendar in Claude the first time.
 

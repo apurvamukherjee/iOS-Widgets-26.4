@@ -1,0 +1,41 @@
+{
+ "skill": "ac03dee0.126e3779",
+ "harness": "1.1",
+ "name": "Agenda Glass",
+ "prompt": "My Deskset Agenda as an iPhone widget in the glass theme: today's events from Google Calendar, what is on now and next with times, and a timeline of the hours with a line at now, in frosted gray and white.",
+ "look": {
+  "level": 3,
+  "style": "Departure board",
+  "idea": "What is on now and next today",
+  "hero": "The next event with its time chip",
+  "archetype": "color-coded list",
+  "palette": "frosted graphite ground, white chip for the next event, gray chips for the rest",
+  "type": "rounded, rows 15 semibold"
+ },
+ "hosts": [
+  "www.google.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Google Calendar",
+  "tools": [
+   "list_events"
+  ],
+  "reads": [
+   "list_events"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 10
+  }
+ ]
+}
