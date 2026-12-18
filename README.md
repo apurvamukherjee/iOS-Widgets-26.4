@@ -22,7 +22,7 @@
 | | Path | What it is | Runs on |
 |---|---|---|---|
 | 🧱 | [`Deskset/`](Deskset) | SwiftUI + WidgetKit Xcode project with ten widget layouts | iPhone (iOS 17+, glass on iOS 26) and Mac (macOS 14+) |
-| ✳️ | [`claude-widgets/`](claude-widgets) | Six of the designs as widgets for the Claude app, no Xcode needed | iPhone and iPad on iOS 26.4+ |
+| ✳️ | [`claude-widgets/`](claude-widgets) | Six of the designs plus 17 developer and focus widgets for the Claude app, no Xcode needed | iPhone and iPad on iOS 26.4+ |
 | 🎨 | [`design/`](design) | The scripts that draw the design sheets | Any machine with Python |
 | 🖼️ | [`docs/images/`](docs/images) | Every preview used in this README | |
 
@@ -144,6 +144,32 @@ Six of the designs rebuilt as widgets for the Claude app, each in a polished and
 2. Hold the Home Screen, tap **Edit → Add Widget**, choose **Claude**, and pick the widget and size.
 3. Agenda asks you to connect Google Calendar in Claude the first time.
 
+### Shortlist widgets
+
+Seventeen more widgets for developers and focus, in the Deskset look, each in every size. Details, previews and the public-data notes are in [`claude-widgets/`](claude-widgets#shortlist-widgets).
+
+<img src="docs/images/claude-widgets-shortlist.png" alt="The 17 shortlist widgets in medium size" width="80%">
+
+| Widget | Data | Updates | Open in Claude |
+|---|---|---|---|
+| [CI Pulse](claude-widgets/ci-pulse) | Latest GitHub Actions run for 4 public repos | Every 30 min | [Link](https://claude.ai/artifact/JJtqf2w2H8XMxA6Zizd7mk) |
+| [PR Queue](claude-widgets/pr-queue) | Open pull requests in this repo, oldest first | Every 30 min | [Link](https://claude.ai/artifact/Ea4JnKPawo6KMPRPCMgsRR) |
+| [Release Radar](claude-widgets/release-radar) | Latest stable releases of 6 big projects | Hourly | [Link](https://claude.ai/artifact/MhhwFsMaPKahwPjPiRAm3A) |
+| [Uptime Ping](claude-widgets/uptime-ping) | Cloudflare status, reply time and the last 24 checks | Every 30 min | [Link](https://claude.ai/artifact/8t94btUGa9nZnTwbotT1a8) |
+| [npm Downloads](claude-widgets/npm-downloads) | Daily downloads of one npm package | Every 6 hours | [Link](https://claude.ai/artifact/S3HeGfahRbz62kA2KZfN3W) |
+| [Security Alerts](claude-widgets/security-alerts) | Reviewed npm advisories from GitHub | Hourly | [Link](https://claude.ai/artifact/CAWthofpDGzGyaF65VVceK) |
+| [Ship Countdown](claude-widgets/ship-countdown) | Days to a release, with a checklist | Daily | [Link](https://claude.ai/artifact/FVPvYHq2TnVBVysF19eRqv) |
+| [Command of the Day](claude-widgets/command-of-the-day) | 31 git, shell and Swift tips | Daily | [Link](https://claude.ai/artifact/CbWGUumbpPUc52BwPXZ87B) |
+| [Habit Grid](claude-widgets/habit-grid) | 4 habits, tap to tick, 12-week grid | Daily | [Link](https://claude.ai/artifact/NgcKsKTrECQKBfKrqGE4Cc) |
+| [Life Progress](claude-widgets/life-progress) | Day, week, month and year progress | Every 30 min | [Link](https://claude.ai/artifact/LXHGLBoyHHAMDDEVi4QCGT) |
+| [Team Clocks](claude-widgets/team-clocks) | 4 cities, live times and shared work hours | Live | [Link](https://claude.ai/artifact/YDx53YzkV5yiNpJc89YF2u) |
+| [Multi Timer](claude-widgets/multi-timer) | Pomodoro, Break, Standup and Tea timers | Live countdown | [Link](https://claude.ai/artifact/3oZCUf2YksPJTUre9FGTyC) |
+| [Focus Week](claude-widgets/focus-week) | 25-minute focus blocks against a 4 h goal | Daily | [Link](https://claude.ai/artifact/HgRymg2hBZxiAQknzV4Hsk) |
+| [Interruption Log](claude-widgets/interruption-log) | Tap to count chat pings, meetings, asks, switches | Daily | [Link](https://claude.ai/artifact/YMw2r97VisJrJkDVkQvVQ2) |
+| [Day Bento](claude-widgets/day-bento) | Date, weather where you are, sunrise and sunset | Every 30 min | [Link](https://claude.ai/artifact/EEVcptZ8P7Nqd9iTCqoG9N) |
+| [Top Three](claude-widgets/top-three) | Today's 3 priorities, ticked off | When you tell Claude | [Link](https://claude.ai/artifact/M5Q6DirZXPbjovk5c7y7fk) |
+| [Deadlines](claude-widgets/deadlines) | Upcoming deadlines with days left | When you tell Claude | [Link](https://claude.ai/artifact/Fc78vdaz8NCYKvRDK2RC7s) |
+
 ## Limits
 
 These come from WidgetKit and iOS, not from the designs.
@@ -176,7 +202,7 @@ To redraw the sheets themselves, see [`design/`](design).
 Deskset/            Xcode project (app + WidgetsExtension)
   App/              host app, calendar permission
   Widgets/          one Swift file per widget + Theme, PixelFont
-claude-widgets/     widgets for the Claude app (iOS 26.4+)
+claude-widgets/     widgets for the Claude app (iOS 26.4+): 6 Deskset designs + 17 shortlist widgets
 design/             sheet generators (build.py, v2.py)
 tools/previews.py   crops and composes README images
 tools/hero/         draws the hero image
