@@ -1,0 +1,51 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:B;src:url(fonts/brico.ttf)}
+@font-face{font-family:IS;src:url(fonts/instr.ttf);font-style:italic}
+@font-face{font-family:IN;src:url(fonts/inter500.ttf)}
+*{margin:0;box-sizing:border-box}
+body{width:1400px;height:820px;overflow:hidden;background:#07080C;font-family:IN;color:#F4F5F7;position:relative}
+.glow{position:absolute;border-radius:50%;filter:blur(90px)}
+.g1{width:620px;height:620px;background:#2340FF;opacity:.55;left:720px;top:60px}
+.g2{width:340px;height:340px;background:#A6F25B;opacity:.22;left:1080px;top:470px}
+.g3{width:420px;height:420px;background:#6A5CE8;opacity:.25;left:-120px;top:-160px}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 30% 50%,#000 20%,transparent 75%)}
+.copy{position:absolute;left:96px;top:190px;width:560px}
+.eyebrow{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#A6F25B;margin-bottom:22px;display:flex;align-items:center;gap:12px}
+.eyebrow i{width:9px;height:9px;border-radius:50%;background:#A6F25B;box-shadow:0 0 14px #A6F25B}
+h1{font-family:B;font-weight:800;font-size:150px;line-height:.86;letter-spacing:-.045em;background:linear-gradient(180deg,#fff 30%,#AEB6D6);-webkit-background-clip:text;color:transparent}
+.by{font-family:IS;font-style:italic;font-size:104px;line-height:1;margin-top:2px;letter-spacing:-.01em;background:linear-gradient(90deg,#C9D2FF,#7C8CFF 55%,#A6F25B);-webkit-background-clip:text;color:transparent;padding-right:20px}
+.sub{margin-top:30px;font-size:21px;color:#9DA3B4;line-height:1.5}
+.chips{display:flex;gap:10px;margin-top:28px}
+.chip{font-size:15px;padding:9px 16px;border-radius:99px;background:#ffffff0d;border:1px solid #ffffff1f;color:#DADDE6}
+.phone{position:absolute;width:320px;height:694px;border-radius:58px;padding:11px;
+ background:linear-gradient(145deg,#5a5d66,#1c1d22 30%,#0d0e11 60%,#3a3c43);
+ box-shadow:0 0 0 1.5px #000,inset 0 0 0 1.5px #ffffff30,0 60px 120px #000c,0 20px 40px #0008}
+.screen{position:relative;width:100%;height:100%;border-radius:47px;overflow:hidden;background:#000}
+.screen img{position:absolute;top:44px;left:0;width:100%}
+.screen::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,#000 75%);z-index:1}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:20px;background:#000;z-index:3}
+.status{position:absolute;top:15px;left:0;right:0;padding:0 30px;display:flex;justify-content:space-between;font-size:14.5px;font-weight:600;z-index:2}
+.status b{font-weight:600;font-family:IN}
+.icons{display:flex;gap:5px;align-items:center}
+.bat{width:23px;height:11px;border-radius:3.5px;border:1.3px solid #fff9;padding:1.3px}.bat i{display:block;height:100%;width:78%;background:#fff;border-radius:1.5px}
+.dots{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:2}
+.dots i{width:6.5px;height:6.5px;border-radius:50%;background:#fff;opacity:.35}.dots i:first-child{opacity:.95}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:118px;height:4.5px;border-radius:3px;background:#fff;opacity:.85;z-index:2}
+.btn{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#2a2b30,#6a6d75)}
+.p1{left:740px;top:70px;transform:rotate(-7deg);z-index:1}
+.p2{left:1040px;top:44px;transform:rotate(5deg);z-index:2}
+.tag{position:absolute;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#C4C9D8;padding:7px 13px;border-radius:99px;background:#0b0c10cc;border:1px solid #ffffff22;backdrop-filter:blur(8px);z-index:5}
+</style>
+<div class="glow g3"></div><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div>
+<div class="copy">
+ <div class="eyebrow"><i></i>iPhone widget library</div>
+ <h1>Widgets</h1>
+ <div class="by">by Apurva</div>
+ <div class="sub">Home Screen widgets for iPhone and Mac,<br>each drawn twice: polished and glass.</div>
+ <div class="chips"><span class="chip">iOS 26.4+</span><span class="chip">SwiftUI · WidgetKit</span><span class="chip">Claude widgets</span></div>
+</div>
+<div class="phone p1"><span class="btn" style="left:-3px;top:150px;height:30px"></span><span class="btn" style="left:-3px;top:200px;height:56px"></span><span class="btn" style="left:-3px;top:266px;height:56px"></span><span class="btn" style="right:-3px;top:220px;height:86px"></span>
+<div class="screen"><div class="island"></div><div class="status"><b>9:41</b><span class="icons"><svg width="17" height="11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#fff"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.9 5.7 2.3l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.4l1.1 1.1A8 8 0 0 1 7.5 2.2zm0 3.1c1.4 0 2.6.5 3.5 1.4l1.1-1.1a6.5 6.5 0 0 0-9.2 0L4 6.7c.9-.9 2.1-1.4 3.5-1.4zm0 3.1c-.6 0-1.1.2-1.4.6L7.5 10.4l1.4-1.4c-.3-.4-.8-.6-1.4-.6z" fill="#fff"/></svg><span class="bat"><i></i></span></span></div>
+<img src="polished.png"><div class="dots"><i></i><i></i><i></i></div><div class="home"></div></div></div><div class="phone p2"><span class="btn" style="left:-3px;top:150px;height:30px"></span><span class="btn" style="left:-3px;top:200px;height:56px"></span><span class="btn" style="left:-3px;top:266px;height:56px"></span><span class="btn" style="right:-3px;top:220px;height:86px"></span>
+<div class="screen"><div class="island"></div><div class="status"><b>9:41</b><span class="icons"><svg width="17" height="11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#fff"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.9 5.7 2.3l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.4l1.1 1.1A8 8 0 0 1 7.5 2.2zm0 3.1c1.4 0 2.6.5 3.5 1.4l1.1-1.1a6.5 6.5 0 0 0-9.2 0L4 6.7c.9-.9 2.1-1.4 3.5-1.4zm0 3.1c-.6 0-1.1.2-1.4.6L7.5 10.4l1.4-1.4c-.3-.4-.8-.6-1.4-.6z" fill="#fff"/></svg><span class="bat"><i></i></span></span></div>
+<img src="glass.png"><div class="dots"><i></i><i></i><i></i></div><div class="home"></div></div></div><span class="tag" style="left:790px;top:770px">Polished</span><span class="tag" style="left:1150px;top:770px">Glass</span>

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/hero.png" alt="Deskset widgets in the polished and glass looks" width="760">
+<img src="docs/images/hero.png" alt="Widgets by Apurva: two iPhones showing the polished and glass looks" width="100%">
 
 # iPhone Widgets for iOS 26.4
 
@@ -75,6 +75,11 @@ Today's calendar as a timeline with a now line and the next event in the corner.
 A health check for the device: free storage, uptime, and a warning strip when something needs a look.
 
 <img src="docs/images/checkup-compare.png" alt="Checkup, polished and glass" width="70%">
+
+<details><summary>All widgets side by side</summary>
+
+<img src="docs/images/overview.png" alt="All Deskset widgets, polished and glass" width="70%">
+</details>
 
 <details><summary>Full design sheets</summary>
 
@@ -170,5 +175,6 @@ Deskset/            Xcode project (app + WidgetsExtension)
 claude-widgets/     widgets for the Claude app (iOS 26.4+)
 design/             sheet generators (build.py, v2.py)
 tools/previews.py   crops and composes README images
+tools/hero/         draws the hero image
 docs/images/        README images
 ```
